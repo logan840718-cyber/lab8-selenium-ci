@@ -1,0 +1,59 @@
+name: Lab 8 - Bai 3 - Group, Matrix & Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_group:
+        description: 'Chon nhom test muon chay (smoke hoac all)'
+        required: true
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - all
+
+jobs:
+  matrix-group-test:
+    name: Run Group (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [ smoke, regression ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17 & Cache Maven
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run Tests by Group (${{ matrix.group }})
+        run: |
+          if [ "${{ github.event.inputs.test_group }}" = "smoke" ] && [ "${{ matrix.group }}" != "smoke" ]; then
+            echo "Bo qua nhom ${{ matrix.group }} vi chi chon smoke only."
+          else
+            mvn test -Dtest=lab8_ci.CiAutomationTest -Dgroups=${{ matrix.group }} -Dheadless=true -Dparallel=methods -DthreadCount=2
+          fi
+
+      - name: Upload TestNG & Surefire Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.group }}
+          path: |
+            target/surefire-reports/
+            test-output/
+          if-no-files-found: ignore
+
+      - name: Notify Console Result
+        if: always()
+        run: echo "[NOTIFY] Job ${{ matrix.group }} ket thuc voi trang thai: ${{ job.status }}"
+

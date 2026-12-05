@@ -1,0 +1,52 @@
+name: Lab 8 - Bai 4 - Complete AI CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  automation-pipeline:
+    name: Automated QA Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17 & Maven Cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run Smoke & Regression CI Suite
+        run: mvn test -Dtest=lab8_ci.CiAutomationTest -Dheadless=true
+
+      - name: Upload Artifacts (Always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab8-bai4-reports
+          path: |
+            target/surefire-reports/
+            test-output/
+          if-no-files-found: ignore
+
+      - name: Notify Success
+        if: success()
+        run: |
+          echo "✅ [CI PASS] Tat ca Automation Test da vuot qua! San sang review/merge Pull Request."
+
+      - name: Notify Failure
+        if: failure()
+        run: |
+          echo "❌ [CI FAIL] Co test case that bai! Vui long tai Artifact 'lab8-bai4-reports' de kiem tra."
+

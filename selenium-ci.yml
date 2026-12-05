@@ -1,0 +1,42 @@
+name: Lab 8 - Bai 2 - Selenium Maven CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  selenium-test:
+    name: Run Selenium TestNG on Ubuntu
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout source code
+        uses: actions/checkout@v4
+
+      - name: 2. Setup JDK 17 & Cache Maven dependencies
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: 3. Setup Google Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: 4. Run Maven Selenium Tests
+        run: mvn test -Dtest=lab8_ci.CiAutomationTest -Dheadless=true
+
+      - name: 5. Thong bao trang thai Workflow
+        if: always()
+        run: echo "Hoan thanh chay Selenium CI voi trang thai: ${{ job.status }}"
+
+      - name: 6. Upload Test Reports to Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab8-bai2-surefire-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
