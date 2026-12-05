@@ -1,0 +1,9 @@
+caseName,username,password,expectedSuccess,expectedError
+TC01 - Login thanh cong (standard_user),standard_user,secret_sauce,true,
+TC02 - Sai username,invalid_user,secret_sauce,false,Epic sadface: Username and password do not match any user in this service
+TC03 - Sai password,standard_user,wrong_password,false,Epic sadface: Username and password do not match any user in this service
+TC04 - Username rong,,secret_sauce,false,Epic sadface: Username is required
+TC05 - Password rong,standard_user,,false,Epic sadface: Password is required
+TC06 - Tai khoan locked_out_user,locked_out_user,secret_sauce,false,Epic sadface: Sorry, this user has been locked out.
+TC07 - Username co khoang trang dau cuoi, standard_user ,secret_sauce,false,Epic sadface: Username and password do not match any user in this service
+

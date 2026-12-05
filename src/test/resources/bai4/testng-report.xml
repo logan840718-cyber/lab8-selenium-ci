@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Lab6_Bai4_Report_Suite">
+    <listeners>
+        <listener class-name="bai4.ExtentReportListener"/>
+    </listeners>
+    <test name="DataDriven_Report_Test">
+        <classes>
+            <class name="bai1.LoginDataDrivenTest"/>
+        </classes>
+    </test>
+</suite>
+
